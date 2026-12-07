@@ -1,5 +1,5 @@
 // السبحة السعدية — يحفظ ملفات التطبيق ليعمل بدون إنترنت
-const CACHE = 'saadiya-tasbih-v1';
+const CACHE = 'saadiya-tasbih-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
