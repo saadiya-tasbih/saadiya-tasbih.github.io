@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0e3a37">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="السبحة السعدية">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>السبحة السعدية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: هادئ، خاشع، بلا زخرفة زائدة — الذكر أولاً
+   IDEA: حبات سبحة خشبية تكتمل حول العدد مع كل ضغطة
+   PICTURE: مساحة ضغط كبيرة بلون أخضر داكن عميق، حولها حلقة ٣٣ حبة تمتلئ نحو الهدف
+   COLOUR and TYPE: أرضية فاتحة دافئة، حقل أخضر مزرق داكن، حبات بلون الكهرمان؛ Reem Kufi للأرقام و IBM Plex Sans Arabic للنص
+   LAYOUT: شاشة واحدة بعمود واحد: عنوان صغير، مساحة الضغط، الهدف والمتبقي، الإعدادات، التصفير */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#0b1514);--ink:light-dark(#14201f,#e9efe9);--mute:light-dark(#5d6866,#9aa8a5);--card:light-dark(#fff,#13211f);--line:light-dark(#e2ddd1,#22332f);--field:light-dark(#0e3a37,#0f403c);--field2:light-dark(#0a2b29,#082624);--amber:#d99a3e;--amber2:#f2c37a;--warn:#b3402e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;gap:14px;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top h1{margin:0;font:700 24px/1.1 "Reem Kufi",Tahoma,sans-serif}
+.icon{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer}
+.icon svg{width:22px;height:22px}
+.icon[aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:#fff}
+</style>
+<div class="app">
+<header class="top">
+  <h1>السبحة السعدية</h1>
+  <button class="icon" id="mute" aria-pressed="false" aria-label="كتم الصوت" title="كتم الصوت">
+    <svg id="spk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="w1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path id="w2" d="M18.5 5.5a9 9 0 0 1 0 13"/><path id="x1" d="m16 9 6 6M22 9l-6 6" style="display:none"/></svg>
+  </button>
+</header>
+
+<style>
+.tap{position:relative;flex:1;min-height:340px;border:0;border-radius:28px;background:radial-gradient(120% 90% at 50% 30%,var(--field),var(--field2));color:#f3efe4;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;overflow:hidden;box-shadow:0 18px 40px -22px #0e3a37,inset 0 1px 0 #ffffff1a;transition:transform .06s}
+.tap.hit{transform:scale(.985)}
+.ring{position:absolute;width:min(92%,420px);aspect-ratio:1;inset:0;margin:auto}
+.ring svg{width:100%;height:100%;display:block}
+.bead{fill:#ffffff1c;transition:fill .2s}
+.bead.on{fill:url(#amb)}
+.mid{position:relative;text-align:center;pointer-events:none}
+.lbl{font-size:14px;color:#cfdcd6}
+.num{font:700 clamp(64px,22vw,112px)/1 "Reem Kufi",Tahoma,sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.hint{margin-top:8px;font-size:15px;color:var(--amber2)}
+.tap.done .hint{color:#fff}
+.pulse{position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 0 var(--amber);pointer-events:none}
+.tap.done .pulse{animation:glow 1.4s ease-out}
+@keyframes glow{0%{box-shadow:inset 0 0 0 6px var(--amber)}100%{box-shadow:inset 0 0 0 0 transparent}}
+</style>
+<button class="tap" id="tap" aria-label="اضغط للتسبيح، يزيد العدد واحداً">
+  <div class="ring"><svg viewBox="0 0 200 200" id="ring" aria-hidden="true"></svg></div>
+  <div class="mid">
+    <div class="lbl">العدد الحالي</div>
+    <div class="num" id="num">٠</div>
+    <div class="hint" id="hint">اضغط هنا ‎+١</div>
+  </div>
+  <span class="pulse"></span>
+</button>
+
+<style>
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.stat b{display:block;font:700 28px/1.15 "Reem Kufi",Tahoma,sans-serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+</style>
+<section class="stats" aria-live="polite">
+  <div class="stat"><span>الهدف</span><b id="tgtTxt">١٠٠</b></div>
+  <div class="stat"><span id="remLbl">المتبقي</span><b id="remTxt">١٠٠</b></div>
+</section>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:grid;gap:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.row>span{font-weight:600}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1;cursor:pointer}
+.step input{width:84px;height:44px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);font:700 18px "Reem Kufi",Tahoma,sans-serif;-moz-appearance:textfield;user-select:text;-webkit-user-select:text}
+.step input::-webkit-inner-spin-button{appearance:none}
+.step output{min-width:48px;text-align:center;font:700 20px "Reem Kufi",Tahoma,sans-serif}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{flex:1 1 0;min-width:60px;height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
+.note{font-size:13px;color:var(--mute)}
+</style>
+<section class="panel" aria-label="الإعدادات">
+  <div class="chips" id="chips"></div>
+  <div class="row">
+    <span>تعديل الهدف</span>
+    <div class="step">
+      <button id="tMinus" aria-label="إنقاص الهدف">−</button>
+      <input id="tIn" type="number" inputmode="numeric" min="1" max="100000" aria-label="الهدف">
+      <button id="tPlus" aria-label="زيادة الهدف">+</button>
+    </div>
+  </div>
+  <div class="row">
+    <span>التنبيه قبل الهدف</span>
+    <div class="step">
+      <button id="lMinus" aria-label="تقليل عدد التنبيهات">−</button>
+      <output id="lOut">٣</output>
+      <button id="lPlus" aria-label="زيادة عدد التنبيهات">+</button>
+    </div>
+  </div>
+  <div class="note" id="lNote"></div>
+</section>
+
+<style>
+.reset{display:flex;gap:8px}
+.reset button{flex:1;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer}
+.reset .danger{background:var(--warn);border-color:var(--warn);color:#fff}
+.foot{text-align:center;font-size:13px;color:var(--mute)}
+</style>
+<div class="reset" id="resetBox"><button id="reset">إعادة التصفير</button></div>
+<div class="foot">يُحفظ العدد والهدف تلقائياً على هذا الجهاز</div>
+</div>
+
+<script>
+{
+const KEY='saadiya-tasbih-v1', PRESETS=[33,100,500,1000], BEADS=33;
+const fmt=new Intl.NumberFormat('ar-SA',{useGrouping:false});
+const $=id=>document.getElementById(id);
+let st={count:0,target:100,lead:3,muted:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')st={...st,...s}}catch(e){}
+st.count=Math.max(0,parseInt(st.count)||0);st.target=clampT(st.target);st.lead=clampL(st.lead);st.muted=!!st.muted;
+function clampT(v){v=parseInt(v);return Math.min(100000,Math.max(1,isNaN(v)?100:v))}
+function clampL(v){v=parseInt(v);return Math.min(10,Math.max(0,isNaN(v)?3:v))}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+
+/* حلقة الحبات */
+const ring=$('ring');
+let svg='<defs><radialGradient id="amb" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe2ad"/><stop offset=".55" stop-color="#d99a3e"/><stop offset="1" stop-color="#8a5418"/></radialGradient></defs>';
+for(let i=0;i<BEADS;i++){const a=-Math.PI/2-(i/BEADS)*Math.PI*2;svg+=`<circle class="bead" cx="${(100+88*Math.cos(a)).toFixed(2)}" cy="${(100+88*Math.sin(a)).toFixed(2)}" r="6.4"/>`}
+ring.innerHTML=svg;
+const beads=[...ring.querySelectorAll('.bead')];
+
+/* الصوت: Web Audio بلا ملفات، ويُوقَف الصوت السابق قبل تشغيل الجديد فلا تتداخل الأصوات */
+let ac=null,cur=null;
+function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function play(kind){
+  if(st.muted)return;const c=audio();if(!c)return;
+  if(cur){try{cur.gain.cancelScheduledValues(c.currentTime);cur.gain.setTargetAtTime(0,c.currentTime,.01)}catch(e){}}
+  const g=c.createGain();g.connect(c.destination);cur=g;const t=c.currentTime;
+  const tone=(f,s,d,v,type='sine')=>{const o=c.createOscillator();o.type=type;o.frequency.value=f;const e=c.createGain();e.gain.setValueAtTime(0,t+s);e.gain.linearRampToValueAtTime(v,t+s+.01);e.gain.exponentialRampToValueAtTime(.0001,t+s+d);o.connect(e).connect(g);o.start(t+s);o.stop(t+s+d+.02)};
+  g.gain.value=1;
+  if(kind==='light')tone(740,0,.12,.22);
+  else if(kind==='distinct'){tone(880,0,.11,.3,'triangle');tone(1175,.1,.16,.3,'triangle')}
+  else{tone(523,0,.5,.25);tone(659,.12,.5,.25);tone(784,.24,.7,.28);tone(1047,.36,.8,.18)}
+  if(navigator.vibrate){try{navigator.vibrate(kind==='done'?[60,60,140]:kind==='distinct'?[40,40,40]:30)}catch(e){}}
+}
+
+function render(){
+  const {count,target}=st,rem=target-count;
+  $('num').textContent=fmt.format(count);
+  $('tgtTxt').textContent=fmt.format(target);
+  if(rem>0){$('remLbl').textContent='المتبقي';$('remTxt').textContent=fmt.format(rem)}
+  else if(rem===0){$('remLbl').textContent='المتبقي';$('remTxt').textContent='تمّ ✓'}
+  else{$('remLbl').textContent='بعد الهدف';$('remTxt').textContent='+'+fmt.format(-rem)}
+  $('hint').textContent=count>=target?'بلغت الهدف — تابع إن شئت':'اضغط هنا ‎+١';
+  const on=Math.min(BEADS,Math.floor(Math.min(1,count/target)*BEADS));
+  beads.forEach((b,i)=>b.classList.toggle('on',i<on));
+  if(document.activeElement!==$('tIn'))$('tIn').value=target;
+  $('lOut').textContent=fmt.format(st.lead);
+  const L=Math.min(st.lead,target-1);
+  $('lNote').textContent=L>0?`تبدأ التنبيهات عند ${fmt.format(target-L)} وتكتمل عند ${fmt.format(target)}.`:`تنبيه واحد عند بلوغ ${fmt.format(target)}.`;
+  [...$('chips').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===target));
+  const m=$('mute');m.setAttribute('aria-pressed',st.muted);m.setAttribute('aria-label',st.muted?'تشغيل الصوت':'كتم الصوت');
+  $('w1').style.display=$('w2').style.display=st.muted?'none':'';$('x1').style.display=st.muted?'':'none';
+}
+
+/* العد: pointerdown يستجيب فوراً، وكل لمسة (حتى المتتابعة السريعة أو بإصبعين) تُحسب */
+const tap=$('tap');let hitT;
+function inc(){
+  st.count++;save();
+  const d=st.target-st.count,L=Math.min(st.lead,st.target-1);
+  if(d===0){play('done');tap.classList.remove('done');void tap.offsetWidth;tap.classList.add('done')}
+  else if(d>0&&d<=L)play(d===1?'distinct':'light');
+  tap.classList.add('hit');clearTimeout(hitT);hitT=setTimeout(()=>tap.classList.remove('hit'),70);
+  render();
+}
+tap.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();audio();inc()});
+tap.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();audio();inc()}});
+tap.addEventListener('click',e=>e.preventDefault());
+tap.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* الهدف */
+$('chips').innerHTML=PRESETS.map(v=>`<button data-v="${v}">${fmt.format(v)}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.target=+b.dataset.v;save();render()});
+const setT=v=>{st.target=clampT(v);save();render()};
+$('tMinus').onclick=()=>setT(st.target-1);
+$('tPlus').onclick=()=>setT(st.target+1);
+$('tIn').addEventListener('change',e=>setT(e.target.value));
+$('tIn').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('tIn').addEventListener('blur',render);
+$('lMinus').onclick=()=>{st.lead=clampL(st.lead-1);save();render()};
+$('lPlus').onclick=()=>{st.lead=clampL(st.lead+1);save();render()};
+$('mute').onclick=()=>{st.muted=!st.muted;save();render()};
+
+/* التصفير مع تأكيد داخل الصفحة */
+const box=$('resetBox');let rt;
+function askReset(){
+  box.innerHTML='<button class="danger" id="yes">تأكيد التصفير</button><button id="no">إلغاء</button>';
+  $('yes').onclick=()=>{st.count=0;save();restore();render()};
+  $('no').onclick=restore;$('no').focus();
+  clearTimeout(rt);rt=setTimeout(restore,6000);
+}
+function restore(){clearTimeout(rt);box.innerHTML='<button id="reset">إعادة التصفير</button>';$('reset').onclick=askReset}
+$('reset').onclick=askReset;
+
+render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
+}
+</script>
+</body>
+</html>
