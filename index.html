@@ -121,7 +121,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 <button class="tap" id="tap" aria-label="اضغط للتسبيح، يزيد العدد واحداً">
   <div class="ring"><svg viewBox="0 0 200 200" id="ring" aria-hidden="true"></svg></div>
   <div class="mid">
-    <div class="lbl" id="lbl">سبحان الله</div>
+    <div class="lbl" id="lbl">القراءة السعدية العلية</div>
     <div class="num k" id="num">٠</div>
     <div class="hint" id="hint">اضغط هنا ‎+١</div>
   </div>
@@ -135,10 +135,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 const KEY='saadiya-tasbih-v1', BEADS=33;
 const fmt=new Intl.NumberFormat('ar-SA',{useGrouping:false});
 const $=id=>document.getElementById(id);
-let st={count:0,target:100,lead:3,muted:false,tick:false,presets:[33,100,1000],dhikr:'سبحان الله'};
+let st={count:0,target:100,lead:3,muted:false,tick:false,presets:[33,100,1000],dhikr:'القراءة السعدية العلية'};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')st={...st,...s}}catch(e){}
 st.count=Math.max(0,parseInt(st.count)||0);st.target=clampT(st.target);st.lead=clampL(st.lead);st.muted=!!st.muted;st.tick=!!st.tick;
-if(!Array.isArray(st.presets)||st.presets.length!==3)st.presets=[33,100,1000];st.presets=st.presets.map(clampT);st.dhikr=typeof st.dhikr==='string'?st.dhikr.slice(0,60):'سبحان الله';
+if(!Array.isArray(st.presets)||st.presets.length!==3)st.presets=[33,100,1000];st.presets=st.presets.map(clampT);st.dhikr=typeof st.dhikr==='string'?st.dhikr.slice(0,60):'القراءة السعدية العلية';
 function clampT(v){v=parseInt(v);return Math.min(100000,Math.max(1,isNaN(v)?100:v))}
 function clampL(v){v=parseInt(v);return Math.min(10,Math.max(0,isNaN(v)?3:v))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
@@ -241,7 +241,7 @@ function closeD(){const f=$('dform');if(f)f.remove();$('dk').hidden=false}
 $('dk').onclick=()=>{
   $('dk').hidden=true;
   const f=document.createElement('form');f.className='dform';f.id='dform';
-  f.innerHTML='<input id="dIn" maxlength="60" placeholder="اكتب الذكر، مثل: سبحان الله" aria-label="نص الذكر"><button aria-label="حفظ">'+OK+'</button><button type="button" class="x" id="dX" aria-label="إلغاء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+  f.innerHTML='<input id="dIn" maxlength="60" placeholder="اكتب الذكر، مثل: القراءة السعدية العلية" aria-label="نص الذكر"><button aria-label="حفظ">'+OK+'</button><button type="button" class="x" id="dX" aria-label="إلغاء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
   $('tw').appendChild(f);
   const i=$('dIn');i.value=st.dhikr;i.focus();i.select();
   f.addEventListener('submit',e=>{e.preventDefault();st.dhikr=i.value.trim().slice(0,60);save();closeD();render()});
