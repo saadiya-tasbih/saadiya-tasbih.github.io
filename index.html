@@ -58,7 +58,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 .stats{display:flex;align-items:baseline;gap:14px;font-size:13px;color:var(--mute)}
 .stats b{color:var(--ink);font-size:20px;margin-inline-start:4px}
 .stats .sp{flex:1}
-.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 40px;gap:6px}
+.chips input{height:36px;width:100%;border-radius:999px;border:1.5px dashed var(--amber);background:var(--bg);text-align:center;font-size:15px;-moz-appearance:textfield;user-select:text;-webkit-user-select:text}
+.chips input::-webkit-inner-spin-button{appearance:none}
+.chips .ed{width:40px;height:36px;border-radius:12px;padding:0;display:grid;place-items:center}
+.chips .ed svg{width:17px;height:17px}
+.chips .ed.on{background:var(--amber);border-color:var(--amber);color:#1a1206}
 .chips button{height:36px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-size:14px;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
 .rows{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
@@ -86,14 +91,24 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 </section>
 
 <style>
-.tap{position:relative;flex:1;min-height:260px;border:0;border-radius:26px;background:radial-gradient(120% 90% at 50% 40%,var(--field),var(--field2));color:#f3efe4;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;overflow:hidden;box-shadow:0 18px 40px -22px #0e3a37,inset 0 1px 0 #ffffff1a;transition:transform .06s}
+.tw{position:relative;flex:1;min-height:260px;display:flex}
+.tap{position:relative;flex:1;border:0;border-radius:26px;background:radial-gradient(120% 90% at 50% 40%,var(--field),var(--field2));color:#f3efe4;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;overflow:hidden;box-shadow:0 18px 40px -22px #0e3a37,inset 0 1px 0 #ffffff1a;transition:transform .06s}
 .tap.hit{transform:scale(.985)}
 .ring{position:absolute;height:min(90%,92vw,440px);aspect-ratio:1;inset:0;margin:auto}
 .ring svg{width:100%;height:100%;display:block}
 .bead{fill:#ffffff1c;transition:fill .2s}
 .bead.on{fill:url(#amb)}
 .mid{position:relative;text-align:center;pointer-events:none}
-.lbl{font-size:13px;color:#cfdcd6}
+.lbl{font:600 clamp(18px,5.4vw,26px)/1.3 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--amber2);max-width:62vw;margin:0 auto 6px;overflow-wrap:anywhere}
+.lbl.empty{font-size:13px;font-weight:400;color:#cfdcd6}
+.dk{position:absolute;top:10px;inset-inline-start:10px;z-index:2;width:40px;height:40px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff14;color:#f3efe4;display:grid;place-items:center;cursor:pointer}
+.dk svg{width:18px;height:18px}
+.dk[hidden]{display:none}
+.dform{position:absolute;top:10px;inset-inline:10px;z-index:3;display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 30px -12px #0008}
+.dform input{flex:1;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px;user-select:text;-webkit-user-select:text}
+.dform button{width:40px;height:40px;border-radius:10px;border:0;background:var(--field);color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.dform button.x{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.dform svg{width:18px;height:18px}
 .num{font-size:clamp(64px,22vw,112px);line-height:1;letter-spacing:.02em}
 .hint{margin-top:8px;font-size:14px;color:var(--amber2)}
 .tap.done .hint{color:#fff}
@@ -101,25 +116,29 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 .tap.done .pulse{animation:glow 1.4s ease-out}
 @keyframes glow{0%{box-shadow:inset 0 0 0 6px var(--amber)}100%{box-shadow:inset 0 0 0 0 transparent}}
 </style>
+<div class="tw" id="tw">
+<button class="dk" id="dk" aria-label="تعديل نص الذكر" title="تعديل نص الذكر"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>
 <button class="tap" id="tap" aria-label="اضغط للتسبيح، يزيد العدد واحداً">
   <div class="ring"><svg viewBox="0 0 200 200" id="ring" aria-hidden="true"></svg></div>
   <div class="mid">
-    <div class="lbl">العدد الحالي</div>
+    <div class="lbl" id="lbl">سبحان الله</div>
     <div class="num k" id="num">٠</div>
     <div class="hint" id="hint">اضغط هنا ‎+١</div>
   </div>
   <span class="pulse"></span>
 </button>
 </div>
+</div>
 
 <script>
 {
-const KEY='saadiya-tasbih-v1', PRESETS=[33,100,500,1000], BEADS=33;
+const KEY='saadiya-tasbih-v1', BEADS=33;
 const fmt=new Intl.NumberFormat('ar-SA',{useGrouping:false});
 const $=id=>document.getElementById(id);
-let st={count:0,target:100,lead:3,muted:false,tick:false};
+let st={count:0,target:100,lead:3,muted:false,tick:false,presets:[33,100,1000],dhikr:'سبحان الله'};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')st={...st,...s}}catch(e){}
 st.count=Math.max(0,parseInt(st.count)||0);st.target=clampT(st.target);st.lead=clampL(st.lead);st.muted=!!st.muted;st.tick=!!st.tick;
+if(!Array.isArray(st.presets)||st.presets.length!==3)st.presets=[33,100,1000];st.presets=st.presets.map(clampT);st.dhikr=typeof st.dhikr==='string'?st.dhikr.slice(0,60):'سبحان الله';
 function clampT(v){v=parseInt(v);return Math.min(100000,Math.max(1,isNaN(v)?100:v))}
 function clampL(v){v=parseInt(v);return Math.min(10,Math.max(0,isNaN(v)?3:v))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
@@ -160,14 +179,16 @@ function render(){
   $('lOut').textContent=fmt.format(st.lead);
   const L=Math.min(st.lead,target-1);
   $('lNote').textContent=L>0?`تبدأ التنبيهات عند ${fmt.format(target-L)} وتكتمل عند ${fmt.format(target)}.`:`تنبيه واحد عند بلوغ ${fmt.format(target)}.`;
-  [...$('chips').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===target));
+  if(!editing)[...$('chips').querySelectorAll('[data-v]')].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===target));
   const m=$('mute');m.setAttribute('aria-pressed',st.muted);m.setAttribute('aria-label',st.muted?'تشغيل الصوت':'كتم الصوت');
   $('w1').style.display=$('w2').style.display=st.muted?'none':'';$('x1').style.display=st.muted?'':'none';
   $('tick').setAttribute('aria-pressed',st.tick);
+  const d=st.dhikr.trim(),lb=$('lbl');lb.textContent=d||'العدد الحالي';lb.classList.toggle('empty',!d);
+  $('tap').setAttribute('aria-label',(d?d+'، ':'')+'اضغط للتسبيح، يزيد العدد واحداً');
 }
 
 /* العد: pointerdown يستجيب فوراً، وكل لمسة (حتى المتتابعة السريعة أو بإصبعين) تُحسب */
-const tap=$('tap');let hitT;
+const tap=$('tap');let hitT,editing=false;
 function inc(){
   st.count++;save();
   const d=st.target-st.count,L=Math.min(st.lead,st.target-1);
@@ -183,8 +204,27 @@ tap.addEventListener('click',e=>e.preventDefault());
 tap.addEventListener('contextmenu',e=>e.preventDefault());
 
 /* الهدف والإعدادات */
-$('chips').innerHTML=PRESETS.map(v=>`<button class="k" data-v="${v}">${fmt.format(v)}</button>`).join('');
-$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.target=+b.dataset.v;save();render()});
+/* الخانات الثلاث: قابلة للتعديل بزر القلم، وتُحفظ على الجهاز */
+const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+const OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+function drawChips(){
+  $('chips').innerHTML=editing
+    ? st.presets.map((v,i)=>`<input class="k" type="number" inputmode="numeric" min="1" max="100000" value="${v}" data-i="${i}" aria-label="الخانة ${i+1}">`).join('')+`<button class="ib ed on" id="edBtn" aria-label="حفظ الخانات" title="حفظ">${OK}</button>`
+    : st.presets.map(v=>`<button class="k" data-v="${v}">${fmt.format(v)}</button>`).join('')+`<button class="ib ed" id="edBtn" aria-label="تعديل الخانات" title="تعديل الخانات">${PEN}</button>`;
+}
+function savePresets(){
+  const ins=[...$('chips').querySelectorAll('input')];
+  const old=st.presets.slice();
+  st.presets=ins.map((x,i)=>{const v=parseInt(x.value);return isNaN(v)?old[i]:clampT(v)});
+  editing=false;save();drawChips();render();
+}
+$('chips').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='edBtn'){if(editing)savePresets();else{editing=true;drawChips();$('chips').querySelector('input').focus()}return}
+  st.target=+b.dataset.v;save();render();
+});
+$('chips').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();savePresets()}else if(e.key==='Escape'){editing=false;drawChips();render()}});
+drawChips();
 const setT=v=>{st.target=clampT(v);save();render()};
 $('tMinus').onclick=()=>setT(st.target-1);
 $('tPlus').onclick=()=>setT(st.target+1);
@@ -195,6 +235,19 @@ $('lMinus').onclick=()=>{st.lead=clampL(st.lead-1);save();render()};
 $('lPlus').onclick=()=>{st.lead=clampL(st.lead+1);save();render()};
 $('mute').onclick=()=>{st.muted=!st.muted;save();render()};
 $('tick').onclick=()=>{st.tick=!st.tick;save();render();if(st.tick){audio();play('tick')}};
+
+/* نص الذكر داخل الدائرة: يُكتب ويُعدَّل ويُحفظ على الجهاز */
+function closeD(){const f=$('dform');if(f)f.remove();$('dk').hidden=false}
+$('dk').onclick=()=>{
+  $('dk').hidden=true;
+  const f=document.createElement('form');f.className='dform';f.id='dform';
+  f.innerHTML='<input id="dIn" maxlength="60" placeholder="اكتب الذكر، مثل: سبحان الله" aria-label="نص الذكر"><button aria-label="حفظ">'+OK+'</button><button type="button" class="x" id="dX" aria-label="إلغاء"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>';
+  $('tw').appendChild(f);
+  const i=$('dIn');i.value=st.dhikr;i.focus();i.select();
+  f.addEventListener('submit',e=>{e.preventDefault();st.dhikr=i.value.trim().slice(0,60);save();closeD();render()});
+  $('dX').onclick=closeD;
+  i.addEventListener('keydown',e=>{if(e.key==='Escape')closeD()});
+};
 
 /* التصفير مع تأكيد داخل الصفحة */
 const box=$('resetBox');let rt;
@@ -209,7 +262,12 @@ function restore(){clearTimeout(rt);box.innerHTML=RESET;$('reset').onclick=askRe
 $('reset').onclick=askReset;
 
 render();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})})}
+/* تثبيت التطبيق للعمل بدون إنترنت، وتحديثه تلقائياً عند نزول نسخة جديدة */
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('./sw.js').catch(()=>{})});
+}
 }
 </script>
 </body>
