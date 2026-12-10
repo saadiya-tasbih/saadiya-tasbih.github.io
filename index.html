@@ -25,7 +25,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1514;--ink:#e9efe9;--mute:#9aa8a5;--card:#13211f;--line:#22332f;--field:#0f403c;--field2:#082624;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#0b1514;--ink:#e9efe9;--mute:#9aa8a5;--card:#13211f;--line:#22332f;--field:#0f403c;--field2:#082624;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
 button,input{font:inherit;color:inherit}
 button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
@@ -35,7 +35,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 </head>
 <body>
 <style>
-.app{max-width:520px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.app{max-width:520px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
 .top{display:flex;align-items:center;gap:8px}
 .top h1{margin:0;font:700 clamp(16px,4.6vw,19px)/1.1 "Reem Kufi",Tahoma,sans-serif;flex:1}
 .ib{height:40px;min-width:40px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap}
@@ -77,7 +77,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 .st input::-webkit-inner-spin-button{appearance:none}
 .st .v{display:flex;align-items:center}
 .note{font-size:12px;color:var(--mute);margin:0}
-@media(max-width:380px){.ib span{display:none}.rows{grid-template-columns:1fr}}
+@media(max-width:440px){.ib span{display:none}}
+@media(max-height:700px){.app{gap:6px}.bar{padding:6px 8px;gap:6px}.chips button,.chips input,.chips .ed{height:32px}.st button{width:30px;height:30px}.st input,.st output{height:30px}.note{display:none}.ib{height:36px;min-width:36px}.num{font-size:clamp(52px,18vw,96px)}}
 </style>
 <section class="bar" aria-label="الهدف والإعدادات">
   <div class="stats" aria-live="polite">
@@ -94,15 +95,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 </section>
 
 <style>
-.tw{position:relative;flex:1;min-height:260px;display:flex}
+.tw{position:relative;flex:1;min-height:0;display:flex}
 .tap{position:relative;flex:1;border:0;border-radius:26px;background:radial-gradient(120% 90% at 50% 40%,var(--field),var(--field2));color:#f3efe4;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;overflow:hidden;box-shadow:0 18px 40px -22px #0e3a37,inset 0 1px 0 #ffffff1a;transition:transform .06s}
 .tap.hit{transform:scale(.985)}
-.rem{position:absolute;left:0;right:0;bottom:max(10px,2.5%);text-align:center;font-size:14px;font-weight:600;color:#cfdcd6;pointer-events:none}
-.ring{position:absolute;height:min(84%,88vw,440px);aspect-ratio:1;inset:0 0 28px;margin:auto}
+.rem{position:absolute;left:0;right:0;top:calc(50% - 22px + min(40%,43vw,220px) + 14px);text-align:center;font-size:clamp(14px,4.2vw,17px);font-weight:600;color:var(--amber2);pointer-events:none;white-space:nowrap}
+.ring{position:absolute;height:min(80%,86vw,440px);aspect-ratio:1;inset:0 0 44px;margin:auto}
 .ring svg{width:100%;height:100%;display:block}
 .bead{fill:#ffffff1c;transition:fill .2s}
 .bead.on{fill:url(#amb)}
-.mid{position:relative;text-align:center;pointer-events:none}
+.mid{position:relative;transform:translateY(-22px);text-align:center;pointer-events:none}
 .lbl{font:600 clamp(18px,5.4vw,26px)/1.3 "IBM Plex Sans Arabic",Tahoma,sans-serif;color:var(--amber2);max-width:62vw;margin:0 auto 6px;overflow-wrap:anywhere}
 .lbl.empty{font-size:13px;font-weight:400;color:#cfdcd6}
 .dk{position:absolute;top:10px;inset-inline-start:10px;z-index:2;width:40px;height:40px;border-radius:12px;border:1px solid #ffffff30;background:#ffffff14;color:#f3efe4;display:grid;place-items:center;cursor:pointer}
@@ -129,7 +130,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
     <div class="num k" id="num">0</div>
     <div class="hint" id="hint">اضغط هنا ⁦+1⁩</div>
   </div>
-  <span class="rem">(بالقراءة القدسية السعدية)</span>
+  <span class="rem">༺❀ بِالْقِرَاءَةِ الْقُدْسِيَّةِ السَّعْدِيَّة ❀༻</span>
   <span class="pulse"></span>
 </button>
 </div>
