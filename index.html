@@ -59,6 +59,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 .bar{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px;display:grid;gap:8px}
 .stats{display:flex;align-items:baseline;gap:14px;font-size:13px;color:var(--mute)}
 .stats b{color:var(--ink);font-size:20px;margin-inline-start:4px}
+#remTxt{direction:ltr;unicode-bidi:isolate;display:inline-block;margin:0 0 0 0;margin-right:4px}
 .stats .sp{flex:1}
 .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 40px;gap:6px}
 .chips input{height:36px;width:100%;border-radius:999px;border:1.5px dashed var(--amber);background:var(--bg);text-align:center;font-size:15px;-moz-appearance:textfield;user-select:text;-webkit-user-select:text}
@@ -80,14 +81,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 </style>
 <section class="bar" aria-label="الهدف والإعدادات">
   <div class="stats" aria-live="polite">
-    <span>الهدف<b class="k" id="tgtTxt">١٠٠</b></span>
-    <span><span id="remLbl">المتبقي</span><b class="k" id="remTxt">١٠٠</b></span>
+    <span>الهدف<b class="k" id="tgtTxt">100</b></span>
+    <span><span id="remLbl">المتبقي</span><b class="k" id="remTxt">100</b></span>
     <span class="sp"></span>
   </div>
   <div class="chips" id="chips"></div>
   <div class="rows">
     <div class="st"><label for="tIn">الهدف</label><div class="v"><button id="tMinus" aria-label="إنقاص الهدف">−</button><input class="k" id="tIn" type="number" inputmode="numeric" min="1" max="100000"><button id="tPlus" aria-label="زيادة الهدف">+</button></div></div>
-    <div class="st"><label>التنبيه قبل</label><div class="v"><button id="lMinus" aria-label="تقليل عدد التنبيهات">−</button><output class="k" id="lOut">٣</output><button id="lPlus" aria-label="زيادة عدد التنبيهات">+</button></div></div>
+    <div class="st"><label>التنبيه قبل</label><div class="v"><button id="lMinus" aria-label="تقليل عدد التنبيهات">−</button><output class="k" id="lOut">3</output><button id="lPlus" aria-label="زيادة عدد التنبيهات">+</button></div></div>
   </div>
   <p class="note" id="lNote"></p>
 </section>
@@ -124,8 +125,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
   <div class="ring"><svg viewBox="0 0 200 200" id="ring" aria-hidden="true"></svg></div>
   <div class="mid">
     <div class="lbl" id="lbl">القراءة السعدية العلية</div>
-    <div class="num k" id="num">٠</div>
-    <div class="hint" id="hint">اضغط هنا ‎+١</div>
+    <div class="num k" id="num">0</div>
+    <div class="hint" id="hint">اضغط هنا ⁦+1⁩</div>
   </div>
   <span class="pulse"></span>
 </button>
@@ -135,7 +136,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 <script>
 {
 const KEY='saadiya-tasbih-v1', BEADS=33;
-const fmt=new Intl.NumberFormat('ar-SA',{useGrouping:false});
+const fmt=new Intl.NumberFormat('en-US',{useGrouping:false});
 const $=id=>document.getElementById(id);
 let st={count:0,target:100,lead:3,muted:false,tick:false,presets:[33,100,1000],dhikr:'القراءة السعدية العلية',theme:'auto'};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')st={...st,...s}}catch(e){}
@@ -173,8 +174,8 @@ function render(){
   $('num').textContent=fmt.format(count);
   $('tgtTxt').textContent=fmt.format(target);
   if(rem>=0){$('remLbl').textContent='المتبقي';$('remTxt').textContent=rem?fmt.format(rem):'تمّ ✓'}
-  else{$('remLbl').textContent='بعد الهدف';$('remTxt').textContent='+'+fmt.format(-rem)}
-  $('hint').textContent=count>=target?'بلغت الهدف — تابع إن شئت':'اضغط هنا ‎+١';
+  else{$('remLbl').textContent='بعد الهدف';$('remTxt').textContent='\u2066+'+fmt.format(-rem)+'\u2069'}
+  $('hint').textContent=count>=target?'بلغت الهدف — تابع إن شئت':'اضغط هنا ⁦+1⁩';
   const on=Math.min(BEADS,Math.floor(Math.min(1,count/target)*BEADS));
   beads.forEach((b,i)=>b.classList.toggle('on',i<on));
   if(document.activeElement!==$('tIn'))$('tIn').value=target;
