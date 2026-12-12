@@ -76,6 +76,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 .st input,.st output{width:52px;height:32px;text-align:center;border:0;background:transparent;font-size:16px;-moz-appearance:textfield;user-select:text;-webkit-user-select:text;display:grid;place-items:center}
 .st input::-webkit-inner-spin-button{appearance:none}
 .st .v{display:flex;align-items:center}
+.st.full{grid-column:1/-1}
 .note{font-size:12px;color:var(--mute);margin:0}
 @media(max-width:440px){.ib span{display:none}}
 @media(max-height:700px){.app{gap:6px}.bar{padding:6px 8px;gap:6px}.chips button,.chips input,.chips .ed{height:32px}.st button{width:30px;height:30px}.st input,.st output{height:30px}.note{display:none}.ib{height:36px;min-width:36px}.num{font-size:clamp(52px,18vw,96px)}}
@@ -90,6 +91,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
   <div class="rows">
     <div class="st"><label for="tIn">الهدف</label><div class="v"><button id="tMinus" aria-label="إنقاص الهدف">−</button><input class="k" id="tIn" type="number" inputmode="numeric" min="1" max="100000"><button id="tPlus" aria-label="زيادة الهدف">+</button></div></div>
     <div class="st"><label>التنبيه قبل</label><div class="v"><button id="lMinus" aria-label="تقليل عدد التنبيهات">−</button><output class="k" id="lOut">3</output><button id="lPlus" aria-label="زيادة عدد التنبيهات">+</button></div></div>
+    <div class="st full"><label for="eIn">نغمة مرحلية كل</label><div class="v"><button id="eMinus" aria-label="تقليل مسافة النغمة المرحلية">−</button><input class="k" id="eIn" type="number" inputmode="numeric" min="0" max="100000" aria-label="نغمة مرحلية كل كم تسبيحة، صفر للإيقاف"><button id="ePlus" aria-label="زيادة مسافة النغمة المرحلية">+</button></div></div>
   </div>
   <p class="note" id="lNote"></p>
 </section>
@@ -118,7 +120,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 .hint{margin-top:8px;font-size:14px;color:var(--amber2)}
 .tap.done .hint{color:#fff}
 .pulse{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
-.tap.done .pulse{animation:glow 1.4s ease-out}
+.tap.done .pulse,.tap.mile .pulse{animation:glow 1.4s ease-out}
 @keyframes glow{0%{box-shadow:inset 0 0 0 6px var(--amber)}100%{box-shadow:inset 0 0 0 0 transparent}}
 </style>
 <div class="tw" id="tw">
@@ -141,11 +143,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 const KEY='saadiya-tasbih-v1', BEADS=33;
 const fmt=new Intl.NumberFormat('en-US',{useGrouping:false});
 const $=id=>document.getElementById(id);
-let st={count:0,target:100,lead:3,muted:false,tick:false,presets:[33,100,1000],dhikr:'القراءة السعدية العلية',theme:'auto'};
+let st={count:0,target:100,lead:3,muted:false,tick:false,presets:[33,100,1000],dhikr:'القراءة السعدية العلية',theme:'auto',every:100};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')st={...st,...s}}catch(e){}
-st.count=Math.max(0,parseInt(st.count)||0);st.target=clampT(st.target);st.lead=clampL(st.lead);st.muted=!!st.muted;st.tick=!!st.tick;
+st.count=Math.max(0,parseInt(st.count)||0);st.target=clampT(st.target);st.lead=clampL(st.lead);st.muted=!!st.muted;st.tick=!!st.tick;st.every=clampE(st.every);
 if(!Array.isArray(st.presets)||st.presets.length!==3)st.presets=[33,100,1000];st.presets=st.presets.map(clampT);if(!['auto','light','dark'].includes(st.theme))st.theme='auto';st.dhikr=typeof st.dhikr==='string'?st.dhikr.slice(0,60):'القراءة السعدية العلية';
 function clampT(v){v=parseInt(v);return Math.min(100000,Math.max(1,isNaN(v)?100:v))}
+function clampE(v){v=parseInt(v);return Math.min(100000,Math.max(0,isNaN(v)?0:v))}
 function clampL(v){v=parseInt(v);return Math.min(10,Math.max(0,isNaN(v)?3:v))}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 
@@ -166,10 +169,12 @@ function play(kind){
   const g=c.createGain();g.connect(c.destination);cur=g;g.gain.value=1;
   const tone=(f,s,d,v,type='sine')=>{const o=c.createOscillator();o.type=type;o.frequency.value=f;const e=c.createGain();e.gain.setValueAtTime(0,t+s);e.gain.linearRampToValueAtTime(v,t+s+.005);e.gain.exponentialRampToValueAtTime(.0001,t+s+d);o.connect(e).connect(g);o.start(t+s);o.stop(t+s+d+.02)};
   if(kind==='tick'){tone(1500,0,.035,.12,'triangle');return}
-  if(kind==='light'){tone(740,0,.12,.22);alertEnd=t+.12}
+  if(kind==='pre'){tone(587,0,.14,.28);tone(587,.18,.14,.28);alertEnd=t+.34}
+  else if(kind==='mile'){tone(784,0,.9,.26,'triangle');tone(1175,.02,1.1,.16);tone(1568,.22,.9,.12);alertEnd=t+1}
+  else if(kind==='light'){tone(740,0,.12,.22);alertEnd=t+.12}
   else if(kind==='distinct'){tone(880,0,.11,.3,'triangle');tone(1175,.1,.16,.3,'triangle');alertEnd=t+.26}
   else{tone(523,0,.5,.25);tone(659,.12,.5,.25);tone(784,.24,.7,.28);tone(1047,.36,.8,.18);alertEnd=t+1.1}
-  if(navigator.vibrate){try{navigator.vibrate(kind==='done'?[60,60,140]:kind==='distinct'?[40,40,40]:30)}catch(e){}}
+  if(navigator.vibrate){try{navigator.vibrate(kind==='done'?[60,60,140]:kind==='mile'?[90,50,90]:kind==='pre'?[25,60,25]:kind==='distinct'?[40,40,40]:30)}catch(e){}}
 }
 
 function render(){
@@ -184,7 +189,9 @@ function render(){
   if(document.activeElement!==$('tIn'))$('tIn').value=target;
   $('lOut').textContent=fmt.format(st.lead);
   const L=Math.min(st.lead,target-1);
-  $('lNote').textContent=L>0?`تبدأ التنبيهات عند ${fmt.format(target-L)} وتكتمل عند ${fmt.format(target)}.`:`تنبيه واحد عند بلوغ ${fmt.format(target)}.`;
+  const E=st.every;
+  $('lNote').textContent=(L>0?`تبدأ التنبيهات عند ${fmt.format(target-L)} وتكتمل عند ${fmt.format(target)}`:`تنبيه واحد عند بلوغ ${fmt.format(target)}`)+(E>1?`، ونغمة مرحلية عند ${fmt.format(E)} و${fmt.format(E*2)} وهكذا، قبل كل واحدة نغمة تنبيه.`:'.');
+  if(document.activeElement!==$('eIn'))$('eIn').value=E;
   if(!editing)[...$('chips').querySelectorAll('[data-v]')].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===target));
   const m=$('mute');m.setAttribute('aria-pressed',st.muted);m.setAttribute('aria-label',st.muted?'تشغيل الصوت':'كتم الصوت');
   $('w1').style.display=$('w2').style.display=st.muted?'none':'';$('x1').style.display=st.muted?'':'none';
@@ -201,6 +208,8 @@ function inc(){
   const d=st.target-st.count,L=Math.min(st.lead,st.target-1);
   if(d===0){play('done');tap.classList.remove('done');void tap.offsetWidth;tap.classList.add('done')}
   else if(d>0&&d<=L)play(d===1?'distinct':'light');
+  else if(st.every>1&&st.count%st.every===0){play('mile');tap.classList.remove('mile');void tap.offsetWidth;tap.classList.add('mile')}
+  else if(st.every>1&&st.count%st.every===st.every-1)play('pre');
   else if(st.tick)play('tick');
   tap.classList.add('hit');clearTimeout(hitT);hitT=setTimeout(()=>tap.classList.remove('hit'),70);
   render();
@@ -238,6 +247,12 @@ $('tPlus').onclick=()=>setT(st.target+1);
 $('tIn').addEventListener('change',e=>setT(e.target.value));
 $('tIn').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('tIn').addEventListener('blur',render);
+const setE=v=>{st.every=clampE(v);save();render()};
+$('eMinus').onclick=()=>setE(st.every-10);
+$('ePlus').onclick=()=>setE(st.every+10);
+$('eIn').addEventListener('change',e=>setE(e.target.value));
+$('eIn').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('eIn').addEventListener('blur',render);
 $('lMinus').onclick=()=>{st.lead=clampL(st.lead-1);save();render()};
 $('lPlus').onclick=()=>{st.lead=clampL(st.lead+1);save();render()};
 $('mute').onclick=()=>{st.muted=!st.muted;save();render()};
