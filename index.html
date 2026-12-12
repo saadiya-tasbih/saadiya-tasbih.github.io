@@ -77,6 +77,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 .st input::-webkit-inner-spin-button{appearance:none}
 .st .v{display:flex;align-items:center}
 .st.full{grid-column:1/-1}
+.st .mt{width:auto;display:flex;flex:none;white-space:nowrap;align-items:center;gap:8px;height:32px;padding:0 6px;border:0;background:transparent;font-size:13px;color:var(--mute);cursor:pointer}
+.st .mt .sw{width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.st .mt .sw::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:inset-inline-start .15s}
+.st .mt[aria-pressed=true]{color:var(--ink);font-weight:600}
+.st .mt[aria-pressed=true] .sw{background:var(--field)}
+.st .mt[aria-pressed=true] .sw::after{inset-inline-start:14px}
+#eRow.off .v{opacity:.4}
 .note{font-size:12px;color:var(--mute);margin:0}
 @media(max-width:440px){.ib span{display:none}}
 @media(max-height:700px){.app{gap:6px}.bar{padding:6px 8px;gap:6px}.chips button,.chips input,.chips .ed{height:32px}.st button{width:30px;height:30px}.st input,.st output{height:30px}.note{display:none}.ib{height:36px;min-width:36px}.num{font-size:clamp(52px,18vw,96px)}}
@@ -91,7 +98,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
   <div class="rows">
     <div class="st"><label for="tIn">الهدف</label><div class="v"><button id="tMinus" aria-label="إنقاص الهدف">−</button><input class="k" id="tIn" type="number" inputmode="numeric" min="1" max="100000"><button id="tPlus" aria-label="زيادة الهدف">+</button></div></div>
     <div class="st"><label>التنبيه قبل</label><div class="v"><button id="lMinus" aria-label="تقليل عدد التنبيهات">−</button><output class="k" id="lOut">3</output><button id="lPlus" aria-label="زيادة عدد التنبيهات">+</button></div></div>
-    <div class="st full"><label for="eIn">نغمة مرحلية كل</label><div class="v"><button id="eMinus" aria-label="تقليل مسافة النغمة المرحلية">−</button><input class="k" id="eIn" type="number" inputmode="numeric" min="0" max="100000" aria-label="نغمة مرحلية كل كم تسبيحة، صفر للإيقاف"><button id="ePlus" aria-label="زيادة مسافة النغمة المرحلية">+</button></div></div>
+    <div class="st full" id="eRow"><button class="mt" id="eTog" aria-pressed="false" title="تفعيل النغمة المرحلية"><span class="sw"></span>نغمة مرحلية كل</button><div class="v"><button id="eMinus" aria-label="تقليل مسافة النغمة المرحلية">−</button><input class="k" id="eIn" type="number" inputmode="numeric" min="0" max="100000" aria-label="نغمة مرحلية كل كم تسبيحة، صفر للإيقاف"><button id="ePlus" aria-label="زيادة مسافة النغمة المرحلية">+</button></div></div>
   </div>
   <p class="note" id="lNote"></p>
 </section>
@@ -143,9 +150,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-
 const KEY='saadiya-tasbih-v1', BEADS=33;
 const fmt=new Intl.NumberFormat('en-US',{useGrouping:false});
 const $=id=>document.getElementById(id);
-let st={count:0,target:100,lead:3,muted:false,tick:false,presets:[33,100,1000],dhikr:'القراءة السعدية العلية',theme:'auto',every:100};
+let st={count:0,target:100,lead:3,muted:false,tick:false,presets:[33,100,1000],dhikr:'القراءة السعدية العلية',theme:'auto',every:100,mileOn:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')st={...st,...s}}catch(e){}
-st.count=Math.max(0,parseInt(st.count)||0);st.target=clampT(st.target);st.lead=clampL(st.lead);st.muted=!!st.muted;st.tick=!!st.tick;st.every=clampE(st.every);
+st.count=Math.max(0,parseInt(st.count)||0);st.target=clampT(st.target);st.lead=clampL(st.lead);st.muted=!!st.muted;st.tick=!!st.tick;st.every=clampE(st.every)||100;st.mileOn=!!st.mileOn;
 if(!Array.isArray(st.presets)||st.presets.length!==3)st.presets=[33,100,1000];st.presets=st.presets.map(clampT);if(!['auto','light','dark'].includes(st.theme))st.theme='auto';st.dhikr=typeof st.dhikr==='string'?st.dhikr.slice(0,60):'القراءة السعدية العلية';
 function clampT(v){v=parseInt(v);return Math.min(100000,Math.max(1,isNaN(v)?100:v))}
 function clampE(v){v=parseInt(v);return Math.min(100000,Math.max(0,isNaN(v)?0:v))}
@@ -189,9 +196,10 @@ function render(){
   if(document.activeElement!==$('tIn'))$('tIn').value=target;
   $('lOut').textContent=fmt.format(st.lead);
   const L=Math.min(st.lead,target-1);
-  const E=st.every;
+  const E=st.mileOn?st.every:0;
+  $('eTog').setAttribute('aria-pressed',st.mileOn);$('eRow').classList.toggle('off',!st.mileOn);['eMinus','ePlus','eIn'].forEach(i=>$(i).disabled=!st.mileOn);
   $('lNote').textContent=(L>0?`تبدأ التنبيهات عند ${fmt.format(target-L)} وتكتمل عند ${fmt.format(target)}`:`تنبيه واحد عند بلوغ ${fmt.format(target)}`)+(E>1?`، ونغمة مرحلية عند ${fmt.format(E)} و${fmt.format(E*2)} وهكذا، قبل كل واحدة نغمة تنبيه.`:'.');
-  if(document.activeElement!==$('eIn'))$('eIn').value=E;
+  if(document.activeElement!==$('eIn'))$('eIn').value=st.every;
   if(!editing)[...$('chips').querySelectorAll('[data-v]')].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===target));
   const m=$('mute');m.setAttribute('aria-pressed',st.muted);m.setAttribute('aria-label',st.muted?'تشغيل الصوت':'كتم الصوت');
   $('w1').style.display=$('w2').style.display=st.muted?'none':'';$('x1').style.display=st.muted?'':'none';
@@ -208,8 +216,8 @@ function inc(){
   const d=st.target-st.count,L=Math.min(st.lead,st.target-1);
   if(d===0){play('done');tap.classList.remove('done');void tap.offsetWidth;tap.classList.add('done')}
   else if(d>0&&d<=L)play(d===1?'distinct':'light');
-  else if(st.every>1&&st.count%st.every===0){play('mile');tap.classList.remove('mile');void tap.offsetWidth;tap.classList.add('mile')}
-  else if(st.every>1&&st.count%st.every===st.every-1)play('pre');
+  else if(st.mileOn&&st.every>1&&st.count%st.every===0){play('mile');tap.classList.remove('mile');void tap.offsetWidth;tap.classList.add('mile')}
+  else if(st.mileOn&&st.every>1&&st.count%st.every===st.every-1)play('pre');
   else if(st.tick)play('tick');
   tap.classList.add('hit');clearTimeout(hitT);hitT=setTimeout(()=>tap.classList.remove('hit'),70);
   render();
@@ -247,7 +255,8 @@ $('tPlus').onclick=()=>setT(st.target+1);
 $('tIn').addEventListener('change',e=>setT(e.target.value));
 $('tIn').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
 $('tIn').addEventListener('blur',render);
-const setE=v=>{st.every=clampE(v);save();render()};
+const setE=v=>{st.every=Math.max(1,clampE(v))||1;save();render()};
+$('eTog').onclick=()=>{st.mileOn=!st.mileOn;save();render()};
 $('eMinus').onclick=()=>setE(st.every-10);
 $('ePlus').onclick=()=>setE(st.every+10);
 $('eIn').addEventListener('change',e=>setE(e.target.value));
