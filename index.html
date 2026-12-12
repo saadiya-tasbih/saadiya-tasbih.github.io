@@ -164,11 +164,11 @@ let ac=null,cur=null,alertEnd=0;
 function audio(){if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
 function play(kind){
   if(st.muted)return;const c=audio();if(!c)return;const t=c.currentTime;
-  if(kind==='tick'&&t<alertEnd)return;
-  if(cur){try{cur.gain.cancelScheduledValues(t);cur.gain.setTargetAtTime(0,t,.008)}catch(e){}}
-  const g=c.createGain();g.connect(c.destination);cur=g;g.gain.value=1;
+  const g=c.createGain();g.connect(c.destination);g.gain.value=1;
+  /* النقرة لها مسار صوت مستقل: لا تُسكت التنبيهات ولا تُسكتها التنبيهات */
+  if(kind!=='tick'){if(cur){try{cur.gain.cancelScheduledValues(t);cur.gain.setTargetAtTime(0,t,.008)}catch(e){}}cur=g}
   const tone=(f,s,d,v,type='sine')=>{const o=c.createOscillator();o.type=type;o.frequency.value=f;const e=c.createGain();e.gain.setValueAtTime(0,t+s);e.gain.linearRampToValueAtTime(v,t+s+.005);e.gain.exponentialRampToValueAtTime(.0001,t+s+d);o.connect(e).connect(g);o.start(t+s);o.stop(t+s+d+.02)};
-  if(kind==='tick'){tone(1500,0,.035,.12,'triangle');return}
+  if(kind==='tick'){tone(1500,0,.035,t<alertEnd?.06:.12,'triangle');return}
   if(kind==='pre'){tone(587,0,.14,.28);tone(587,.18,.14,.28);alertEnd=t+.34}
   else if(kind==='mile'){tone(784,0,.9,.26,'triangle');tone(1175,.02,1.1,.16);tone(1568,.22,.9,.12);alertEnd=t+1}
   else if(kind==='light'){tone(740,0,.12,.22);alertEnd=t+.12}
