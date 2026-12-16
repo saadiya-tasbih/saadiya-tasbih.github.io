@@ -219,7 +219,7 @@ function inc(){
   if(d===0){play('done');tap.classList.remove('done');void tap.offsetWidth;tap.classList.add('done')}
   else if(d>0&&d<=L)play(d===1?'distinct':'light');
   else if(st.mileOn&&st.every>1&&st.count%st.every===0){play('mile');tap.classList.remove('mile');void tap.offsetWidth;tap.classList.add('mile')}
-  else if(st.mileOn&&st.every>1){const m=st.every-st.count%st.every,Lm=Math.min(st.lead,st.every-1);if(m<=Lm)play(m===1?'pre2':'pre');else if(st.tick)play('tick')}
+  else if(st.mileOn&&st.every>1){const m=st.every-st.count%st.every,Lm=Math.min(st.lead,st.every-1);if(m<=Lm)play('pre');else if(st.tick)play('tick')}
   else if(st.tick)play('tick');
   tap.classList.add('hit');clearTimeout(hitT);hitT=setTimeout(()=>tap.classList.remove('hit'),70);
   render();
