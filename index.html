@@ -177,12 +177,13 @@ function play(kind){
   const tone=(f,s,d,v,type='sine')=>{const o=c.createOscillator();o.type=type;o.frequency.value=f;const e=c.createGain();e.gain.setValueAtTime(0,t+s);e.gain.linearRampToValueAtTime(v,t+s+.005);e.gain.exponentialRampToValueAtTime(.0001,t+s+d);o.connect(e).connect(g);o.start(t+s);o.stop(t+s+d+.02)};
   if(kind==='tick'){tone(1500,0,.035,t<alertEnd?.06:.12,'triangle');return}
   /* المرحلية: قصيرة وعالية وتبدأ فوراً مع الضغطة حتى ما تتأخر عن العدّ */
-  if(kind==='pre'){tone(988,0,.08,.5,'triangle');alertEnd=t+.08}
+  if(kind==='pre'){tone(880,0,.07,.5,'triangle');alertEnd=t+.07}
+  else if(kind==='pre2'){tone(1175,0,.05,.55,'triangle');tone(1175,.08,.05,.55,'triangle');alertEnd=t+.13}
   else if(kind==='mile'){tone(1319,0,.2,.6,'triangle');tone(1976,0,.16,.32);alertEnd=t+.2}
   else if(kind==='light'){tone(740,0,.12,.22);alertEnd=t+.12}
   else if(kind==='distinct'){tone(880,0,.11,.3,'triangle');tone(1175,.1,.16,.3,'triangle');alertEnd=t+.26}
   else{tone(523,0,.5,.25);tone(659,.12,.5,.25);tone(784,.24,.7,.28);tone(1047,.36,.8,.18);alertEnd=t+1.1}
-  if(navigator.vibrate){try{navigator.vibrate(kind==='done'?[60,60,140]:kind==='mile'?70:kind==='pre'?25:kind==='distinct'?[40,40,40]:30)}catch(e){}}
+  if(navigator.vibrate){try{navigator.vibrate(kind==='done'?[60,60,140]:kind==='mile'?70:kind==='pre'?25:kind==='pre2'?[25,40,25]:kind==='distinct'?[40,40,40]:30)}catch(e){}}
 }
 
 function render(){
@@ -199,7 +200,7 @@ function render(){
   const L=Math.min(st.lead,target-1);
   const E=st.mileOn?st.every:0;
   $('eTog').setAttribute('aria-pressed',st.mileOn);$('eRow').classList.toggle('off',!st.mileOn);['eMinus','ePlus','eIn'].forEach(i=>$(i).disabled=!st.mileOn);
-  $('lNote').textContent=(L>0?`تبدأ التنبيهات عند ${fmt.format(target-L)} وتكتمل عند ${fmt.format(target)}`:`تنبيه واحد عند بلوغ ${fmt.format(target)}`)+(E>1?`، ونغمة مرحلية عند ${fmt.format(E)} و${fmt.format(E*2)} وهكذا، قبل كل واحدة نغمة تنبيه.`:'.');
+  $('lNote').textContent=(L>0?`تبدأ التنبيهات عند ${fmt.format(target-L)} وتكتمل عند ${fmt.format(target)}`:`تنبيه واحد عند بلوغ ${fmt.format(target)}`)+(E>1?`، ونغمة مرحلية عند ${fmt.format(E)} و${fmt.format(E*2)} وهكذا`+(Math.min(st.lead,E-1)>0?`، تسبقها ${fmt.format(Math.min(st.lead,E-1))} تنبيهات (من ${fmt.format(E-Math.min(st.lead,E-1))}).`:'.'):'.');
   if(document.activeElement!==$('eIn'))$('eIn').value=st.every;
   if(!editing)[...$('chips').querySelectorAll('[data-v]')].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===target));
   const m=$('mute');m.setAttribute('aria-pressed',st.muted);m.setAttribute('aria-label',st.muted?'تشغيل الصوت':'كتم الصوت');
@@ -218,7 +219,7 @@ function inc(){
   if(d===0){play('done');tap.classList.remove('done');void tap.offsetWidth;tap.classList.add('done')}
   else if(d>0&&d<=L)play(d===1?'distinct':'light');
   else if(st.mileOn&&st.every>1&&st.count%st.every===0){play('mile');tap.classList.remove('mile');void tap.offsetWidth;tap.classList.add('mile')}
-  else if(st.mileOn&&st.every>1&&st.count%st.every===st.every-1)play('pre');
+  else if(st.mileOn&&st.every>1){const m=st.every-st.count%st.every,Lm=Math.min(st.lead,st.every-1);if(m<=Lm)play(m===1?'pre2':'pre');else if(st.tick)play('tick')}
   else if(st.tick)play('tick');
   tap.classList.add('hit');clearTimeout(hitT);hitT=setTimeout(()=>tap.classList.remove('hit'),70);
   render();
